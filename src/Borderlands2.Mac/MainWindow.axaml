@@ -1,0 +1,257 @@
+<Window xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+ x:Class="Borderlands2.Mac.MainWindow" Title="无主之地 2 · 存档编辑器" Width="1220" Height="840" MinWidth="1020" MinHeight="680" WindowStartupLocation="CenterScreen">
+ <Window.Styles>
+  <Style Selector="TextBox"><Setter Property="MinHeight" Value="32"/><Setter Property="MaxLength" Value="64"/></Style>
+  <Style Selector="Button"><Setter Property="MinHeight" Value="32"/><Setter Property="Padding" Value="12,6"/></Style>
+  <Style Selector="Button.danger"><Setter Property="Foreground" Value="#C03030"/></Style>
+  <Style Selector="TextBlock.label"><Setter Property="FontWeight" Value="SemiBold"/><Setter Property="Margin" Value="0,0,0,5"/></Style>
+  <Style Selector="TextBlock.section"><Setter Property="FontSize" Value="15"/><Setter Property="FontWeight" Value="SemiBold"/></Style>
+  <Style Selector="Border.card"><Setter Property="CornerRadius" Value="8"/><Setter Property="Padding" Value="18"/><Setter Property="BorderThickness" Value="1"/><Setter Property="BorderBrush" Value="{DynamicResource SystemControlForegroundBaseLowBrush}"/></Style>
+  <Style Selector="Border.badge"><Setter Property="CornerRadius" Value="4"/><Setter Property="Padding" Value="6,2"/><Setter Property="Background" Value="{DynamicResource SystemControlBackgroundBaseLowBrush}"/></Style>
+  <Style Selector="Expander"><Setter Property="HorizontalAlignment" Value="Stretch"/><Setter Property="HorizontalContentAlignment" Value="Stretch"/></Style>
+ </Window.Styles>
+ <Grid RowDefinitions="Auto,*,Auto">
+  <Border BorderBrush="{DynamicResource SystemControlForegroundBaseLowBrush}" BorderThickness="0,0,0,1" Padding="18,12">
+   <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="24">
+    <TextBlock Text="无主之地 2" FontSize="18" FontWeight="SemiBold" VerticalAlignment="Center"/>
+    <StackPanel Grid.Column="1" VerticalAlignment="Center"><TextBlock Text="{Binding SourceFileName}" FontWeight="SemiBold"/><TextBlock Text="{Binding SourcePath}" FontSize="11" Opacity="0.65" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding SourcePath}"/></StackPanel>
+    <Button Grid.Column="2" Content="打开存档…" Click="Open_Click" IsEnabled="{Binding CanOpen}" VerticalAlignment="Center" ToolTip.Tip="⌘O（自动定位本机存档目录）"/>
+   </Grid>
+  </Border>
+  <Grid Grid.Row="1" ColumnDefinitions="140,*">
+   <Border Background="{DynamicResource SystemControlBackgroundAltHighBrush}" BorderBrush="{DynamicResource SystemControlForegroundBaseLowBrush}" BorderThickness="0,0,1,0" Padding="10,18">
+    <Grid RowDefinitions="Auto,*,Auto">
+     <StackPanel Spacing="12"><TextBlock Text="工作区" FontSize="11" Opacity="0.65" Margin="8,0"/>
+      <ListBox SelectedIndex="{Binding NavigationIndex, Mode=TwoWay}" Background="Transparent" AutomationProperties.Name="工作区导航">
+       <ListBoxItem Content="人物与进度" Padding="12,10"/><ListBoxItem Content="背包" Padding="12,10"/><ListBoxItem Content="仓库" Padding="12,10"/><ListBoxItem Content="代码与创建" Padding="12,10"/>
+      </ListBox>
+     </StackPanel>
+     <StackPanel Grid.Row="2" Spacing="6" Margin="8"><TextBlock Text="{Binding Draft.Name}" FontWeight="SemiBold"/><TextBlock Text="{Binding RoleLabel}" FontSize="12" Opacity="0.65"/><TextBlock Text="{Binding DirtyLabel}" TextWrapping="Wrap" FontSize="11"/></StackPanel>
+    </Grid>
+   </Border>
+   <Grid Grid.Column="1" IsVisible="{Binding ShowEquipmentPage}" ColumnDefinitions="*,1.2*">
+    <Border BorderBrush="{DynamicResource SystemControlForegroundBaseLowBrush}" BorderThickness="0,0,1,0" Padding="16">
+     <Grid RowDefinitions="Auto,Auto,Auto,Auto,*,Auto" RowSpacing="12">
+      <Grid ColumnDefinitions="*,Auto"><TextBlock Text="{Binding EquipmentPageTitle}" FontSize="18" FontWeight="SemiBold"/><TextBlock Grid.Column="1" Text="{Binding InventoryCountLabel}" FontSize="12" Opacity="0.65" VerticalAlignment="Center"/></Grid>
+      <TextBox Grid.Row="1" Text="{Binding InventorySearch, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" PlaceholderText="搜索装备名称、中文厂商/元素或资源…" MaxLength="512" AutomationProperties.Name="装备搜索"/>
+      <ComboBox Grid.Row="2" SelectedIndex="{Binding InventoryFilterIndex, Mode=TwoWay}" HorizontalAlignment="Stretch" AutomationProperties.Name="装备分类"><ComboBoxItem Content="全部装备"/><ComboBoxItem Content="武器"/><ComboBoxItem Content="物品"/></ComboBox>
+      <Grid Grid.Row="3" ColumnDefinitions="*,Auto" Margin="8,0"><TextBlock Text="名称 / 类型 / 状态" FontSize="11" Opacity="0.65"/><TextBlock Grid.Column="1" Text="等级" FontSize="11" Opacity="0.65"/></Grid>
+      <Grid Grid.Row="4">
+       <ListBox ItemsSource="{Binding VisibleInventory}" SelectedItem="{Binding SelectedInventory, Mode=TwoWay}" Background="Transparent" AutomationProperties.Name="工作副本装备列表">
+        <ListBox.ItemTemplate><DataTemplate><Grid ColumnDefinitions="*,Auto" ColumnSpacing="12" Margin="4,8" Opacity="{Binding ListOpacity}"><StackPanel Spacing="4"><TextBlock Text="{Binding DisplayName}" FontWeight="SemiBold" TextWrapping="Wrap"/><StackPanel Orientation="Horizontal" Spacing="6"><TextBlock Text="{Binding DisplayMeta}" FontSize="11" Opacity="0.65" VerticalAlignment="Center"/><Border Classes="badge" IsVisible="{Binding HasBadge}"><TextBlock Text="{Binding DisplayBadge}" FontSize="10" FontWeight="SemiBold"/></Border></StackPanel></StackPanel><TextBlock Grid.Column="1" Text="{Binding DisplayLevel}" FontSize="12" VerticalAlignment="Center"/></Grid></DataTemplate></ListBox.ItemTemplate>
+       </ListBox>
+       <TextBlock Text="没有匹配的装备。可先打开存档，或调整搜索和分类。" IsVisible="{Binding !HasVisibleInventory}" TextWrapping="Wrap" FontSize="12" Opacity="0.65" Margin="12,20" IsHitTestVisible="False"/>
+      </Grid>
+      <StackPanel Grid.Row="5" Spacing="8"><TextBlock Text="{Binding EquipmentPageNote}" TextWrapping="Wrap" FontSize="11" Opacity="0.65"/><Button Content="检查 / 批量导入装备代码…" Click="ShowCode_Click"/>
+       <Expander Header="批量等级"><StackPanel Spacing="8" Margin="0,8,0,0"><TextBlock Text="作用于整个当前背包／仓库，不受搜索筛选影响。" FontSize="11" TextWrapping="Wrap"/><TextBox Text="{Binding BatchEquipmentLevel, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" PlaceholderText="目标等级 0–127"/><Button Content="使用人物等级 + OP" Click="UseCharacterLevel_Click" IsEnabled="{Binding CanEdit}"/><Button Content="同步全部…" Click="SyncAll_Click" IsEnabled="{Binding CanBatchEquipment}"/><Button Content="仅同步已装备…" Click="SyncEquipped_Click" IsVisible="{Binding !IsBankPage}" IsEnabled="{Binding CanBatchEquipment}"/></StackPanel></Expander></StackPanel>
+     </Grid>
+    </Border>
+    <Border Grid.Column="1" Padding="20,16" Background="{DynamicResource SystemControlBackgroundAltHighBrush}">
+     <Grid RowDefinitions="Auto,*" RowSpacing="16">
+      <StackPanel Spacing="4"><TextBlock Text="{Binding SelectedEquipmentName}" FontSize="19" FontWeight="SemiBold" TextWrapping="Wrap"/><TextBlock Text="{Binding SelectedEquipmentMeta}" FontSize="12" Opacity="0.65" TextWrapping="Wrap"/></StackPanel>
+      <ScrollViewer Grid.Row="1" HorizontalScrollBarVisibility="Disabled"><StackPanel Spacing="14">
+       <Expander Header="基础属性" IsExpanded="True"><StackPanel Spacing="12" Margin="0,12,0,0">
+        <Grid ColumnDefinitions="*,*" ColumnSpacing="12"><StackPanel><TextBlock Classes="label" Text="装备等级"/><TextBox Text="{Binding EquipmentGrade, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="装备等级" IsEnabled="{Binding CanEditEquipmentLevel}" />
+                  </StackPanel><StackPanel Grid.Column="1"><TextBlock Classes="label" Text="游戏阶段"/><TextBox Text="{Binding EquipmentStage, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="装备阶段" IsEnabled="{Binding CanEditEquipmentLevel}" />
+                </StackPanel></Grid>
+        <StackPanel Spacing="8" IsVisible="{Binding CanEditWeaponOp}">
+         <TextBlock Classes="label" Text="武器 OP 等级"/>
+         <ComboBox SelectedIndex="{Binding EquipmentOpProfileIndex, Mode=TwoWay}" HorizontalAlignment="Stretch" AutomationProperties.Name="武器OP换算规则"><ComboBoxItem Content="80级上限 · OP0–10"/><ComboBoxItem Content="72级上限 · OP0–8"/></ComboBox>
+         <TextBox Text="{Binding EquipmentOp, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" PlaceholderText="输入 OP 等级" AutomationProperties.Name="武器OP等级"/>
+         <TextBlock Text="{Binding EquipmentOpNote}" TextWrapping="Wrap" FontSize="11" Opacity="0.65"/>
+        </StackPanel>
+        <CheckBox Content="联动装备等级与游戏阶段" IsChecked="{Binding LinkEquipmentLevels, Mode=TwoWay}" IsEnabled="{Binding CanEditEquipmentLevel}"/>
+        <Grid ColumnDefinitions="Auto,*" ColumnSpacing="16"><TextBlock Text="整件制造商" Opacity="0.65"/><TextBlock Grid.Column="1" Text="{Binding SelectedManufacturer}"/></Grid>
+        <TextBlock Text="等级字段编码范围为 0–127，游戏可用范围需另行确认。" FontSize="11" Opacity="0.65" TextWrapping="Wrap"/>
+        <Button Content="预览单件等级修改…" Click="EquipmentLevel_Click" IsEnabled="{Binding CanEditEquipmentLevel}" />
+
+        <WrapPanel Orientation="Horizontal">
+         <Button Content="复制选中装备…" Click="ManageDuplicate_Click" IsEnabled="{Binding HasInventorySelection}" Margin="0,0,8,8"/>
+         <Button Content="{Binding InventoryMoveLabel}" Click="ManageMove_Click" IsEnabled="{Binding HasInventorySelection}" Margin="0,0,8,8"/>
+         <Button Content="复制装备代码" Click="CopyCode_Click" IsEnabled="{Binding CanCopyInventoryCode}" Margin="0,0,8,8"/>
+         <Button Content="删除…" Classes="danger" Click="ManageDelete_Click" IsEnabled="{Binding HasInventorySelection}" Margin="0,0,8,8"/>
+        </WrapPanel>
+       </StackPanel></Expander>
+       <Expander Header="数量、标记与装备状态" IsVisible="{Binding IsBackpackSelection}"><StackPanel Spacing="10" Margin="0,12,0,0">
+        <TextBlock Text="标记"/>
+        <ComboBox SelectedIndex="{Binding InventoryMarkIndex, Mode=TwoWay}" HorizontalAlignment="Stretch"><ComboBoxItem Content="垃圾"/><ComboBoxItem Content="普通"/><ComboBoxItem Content="收藏"/></ComboBox>
+        <StackPanel IsVisible="{Binding IsBackpackItem}" Spacing="8"><TextBlock Text="数量"/><TextBox Text="{Binding InventoryQuantity, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/><CheckBox Content="已装备" IsChecked="{Binding InventoryEquipped, Mode=TwoWay}"/></StackPanel>
+        <StackPanel IsVisible="{Binding IsBackpackWeapon}" Spacing="8"><TextBlock Text="武器槽位"/><ComboBox SelectedIndex="{Binding InventoryWeaponSlot, Mode=TwoWay}" HorizontalAlignment="Stretch"><ComboBoxItem Content="未装备"/><ComboBoxItem Content="武器槽 1"/><ComboBoxItem Content="武器槽 2"/><ComboBoxItem Content="武器槽 3"/><ComboBoxItem Content="武器槽 4"/></ComboBox></StackPanel>
+        <Button Content="预览状态修改…" Click="ManageMetadata_Click"/>
+       </StackPanel></Expander>
+       <Expander Header="制造商与配件" IsExpanded="True"><StackPanel Spacing="10" Margin="0,12,0,0">
+        <TextBlock Text="整件制造商与枪管、握把等部件是不同字段；支持输入中文（如 火焰、马里旺、雅各布斯）或英文路径筛选。" FontSize="11" Opacity="0.65" TextWrapping="Wrap"/>
+        <ComboBox ItemsSource="{Binding AssetFields}" SelectedItem="{Binding SelectedAssetField, Mode=TwoWay}" IsEnabled="{Binding CanEditAsset}" AutomationProperties.Name="装备编辑字段">
+                  <ComboBox.ItemTemplate><DataTemplate><TextBlock Text="{Binding Field}" /></DataTemplate></ComboBox.ItemTemplate>
+                </ComboBox>
+                <TextBlock Text="{Binding CurrentAssetShort}" TextWrapping="Wrap" FontSize="12" ToolTip.Tip="{Binding CurrentAsset}" />
+                <TextBox Text="{Binding AssetFilter, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" PlaceholderText="搜索配件（支持中文厂商/元素或英文资源名）…" MaxLength="512" IsEnabled="{Binding CanEditAsset}" AutomationProperties.Name="装备资源筛选" />
+                <TextBlock Text="{Binding AssetChoiceSummary}" FontSize="11" Opacity="0.65" TextWrapping="Wrap"/><ComboBox ItemsSource="{Binding AssetChoices}" SelectedItem="{Binding SelectedAssetChoice, Mode=TwoWay}" MaxDropDownHeight="250" IsEnabled="{Binding CanEditAsset}" AutomationProperties.Name="新装备资源">
+                  <ComboBox.ItemTemplate><DataTemplate><TextBlock Text="{Binding FriendlyChoiceLabel}" TextWrapping="Wrap" MaxWidth="420" ToolTip.Tip="{Binding ChoiceLabel}" /></DataTemplate></ComboBox.ItemTemplate>
+                </ComboBox>
+                <Button Content="预览制造商或部件修改…" Click="EquipmentAsset_Click" IsEnabled="{Binding CanPreviewAsset}" />
+
+        <TextBlock Text="武器候选按部位和武器类型筛选；特殊装备适配仍需验证。" FontSize="11" Opacity="0.65" TextWrapping="Wrap"/>
+       </StackPanel></Expander>
+       <Expander Header="高级详情 · 资源路径与装备代码"><StackPanel Spacing="10" Margin="0,12,0,0"><TextBlock Text="{Binding InventoryDetail}" TextWrapping="Wrap" />
+                <ScrollViewer MaxHeight="240"><SelectableTextBlock Text="{Binding InventoryEquipment}" TextWrapping="Wrap" AutomationProperties.Name="装备解码详情" /></ScrollViewer>
+                <TextBlock Text="装备代码（只读导出）" FontSize="12" />
+                <SelectableTextBlock Text="{Binding InventoryCode}" TextWrapping="Wrap" AutomationProperties.Name="装备代码" />
+                <TextBlock Text="原始序列数据（Base64，不是装备导入代码）" FontSize="12" TextWrapping="Wrap" />
+                <SelectableTextBlock Text="{Binding InventorySerial}" TextWrapping="Wrap" MaxHeight="110" AutomationProperties.Name="条目原始序列数据" />
+              </StackPanel></Expander>
+      </StackPanel></ScrollViewer>
+     </Grid>
+    </Border>
+   </Grid>
+   <ScrollViewer Grid.Column="1" IsVisible="{Binding ShowCharacterPage}" HorizontalScrollBarVisibility="Disabled"><StackPanel Margin="24" Spacing="18">
+        <Grid ColumnDefinitions="*,Auto"><TextBlock Text="人物与进度" FontSize="22" FontWeight="SemiBold"/><Button Grid.Column="1" Content="预览并确认人物修改" Classes="accent" Click="Preview_Click" IsEnabled="{Binding CanPreview}"/></Grid>
+        <Border Classes="card" IsVisible="{Binding HasUnconfirmedCharacterDraft}" BorderBrush="#D9822B">
+          <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+            <TextBlock Text="{Binding UnconfirmedDraftNote}" TextWrapping="Wrap" VerticalAlignment="Center" FontWeight="SemiBold"/>
+            <Button Grid.Column="1" Content="立即预览确认" Classes="accent" Click="Preview_Click" IsEnabled="{Binding CanPreview}"/>
+          </Grid>
+        </Border>
+        <Border Classes="card" IsVisible="{Binding !IsLoaded}">
+          <StackPanel Spacing="12">
+            <TextBlock Text="从角色存档副本开始" FontSize="20" FontWeight="SemiBold" />
+            <TextBlock Text="选择 .sav 文件，查看角色信息并编辑基础字段。原存档保持独立，另存时请选择新的文件名。" TextWrapping="Wrap" />
+            <TextBlock Text="当前支持 PC 格式的角色存档；账号文件 profile.bin 不在支持范围内。" FontSize="13" TextWrapping="Wrap" />
+          </StackPanel>
+        </Border>
+        <Grid ColumnDefinitions="*,*" ColumnSpacing="16">
+          <Border Classes="card">
+            <StackPanel Spacing="14">
+              <TextBlock Text="角色与成长" FontSize="18" FontWeight="SemiBold" />
+              <StackPanel><TextBlock Classes="label" Text="角色名称" /><TextBox Text="{Binding Draft.Name, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" IsEnabled="{Binding CanEdit}" AutomationProperties.Name="角色名称" /></StackPanel>
+              <Grid ColumnDefinitions="*,*" ColumnSpacing="12">
+                <StackPanel><TextBlock Classes="label" Text="等级" /><TextBox Text="{Binding Draft.Level, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" IsEnabled="{Binding CanEditLevel}" AutomationProperties.Name="等级" /></StackPanel>
+                <StackPanel Grid.Column="1"><TextBlock Classes="label" Text="经验" /><TextBox Text="{Binding Draft.Experience, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" IsEnabled="{Binding CanEditLevel}" AutomationProperties.Name="经验" /></StackPanel>
+              </Grid>
+              <TextBlock Text="只改等级时，预览会同步经验至该等级下限。目前支持 1–80 级升级或降级，不会自动改动技能和装备。" FontSize="12" TextWrapping="Wrap" />
+              <StackPanel><TextBlock Classes="label" Text="未分配技能点" /><TextBox Text="{Binding Draft.SkillPoints, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" IsEnabled="{Binding CanEdit}" AutomationProperties.Name="未分配技能点" /></StackPanel>
+              <TextBlock Text="调整未分配点数，不重置已学习的技能。" FontSize="12" TextWrapping="Wrap" />
+            <TextBlock Classes="label" Text="已解锁 OP 等级（0–10）" Margin="0,12,0,0"/>
+            <TextBox Text="{Binding Draft.OverpowerUnlocked, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" IsEnabled="{Binding CanEdit}" AutomationProperties.Name="已解锁 OP 等级"/>
+            <TextBlock Classes="label" Text="上次选择的 OP 等级"/>
+            <TextBox Text="{Binding Draft.OverpowerSelected, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" IsEnabled="{Binding CanEdit}" AutomationProperties.Name="上次选择的 OP 等级"/>
+            <TextBlock Text="上次选择不可超过已解锁等级。实际生效取决于游戏版本、内容与角色进度；不会自动提升人物或装备等级。" TextWrapping="Wrap" FontSize="12" Opacity="0.65"/>
+
+            </StackPanel>
+          </Border>
+          <Border Grid.Column="1" Classes="card">
+            <StackPanel Spacing="14">
+              <TextBlock Text="货币" FontSize="18" FontWeight="SemiBold" />
+              <StackPanel><TextBlock Classes="label" Text="金钱" /><TextBox Text="{Binding Draft.Money, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" IsEnabled="{Binding CanEditMoney}" PlaceholderText="存档无此项" AutomationProperties.Name="金钱" /></StackPanel>
+              <Grid ColumnDefinitions="*,*" ColumnSpacing="12">
+                <StackPanel><TextBlock Classes="label" Text="镒矿" /><TextBox Text="{Binding Draft.Eridium, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" IsEnabled="{Binding CanEditEridium}" PlaceholderText="存档无此项" AutomationProperties.Name="镒矿" /></StackPanel>
+                <StackPanel Grid.Column="1"><TextBlock Classes="label" Text="炽天使水晶" /><TextBox Text="{Binding Draft.SeraphCrystals, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" IsEnabled="{Binding CanEditSeraph}" PlaceholderText="存档无此项" AutomationProperties.Name="炽天使水晶" /></StackPanel>
+              </Grid>
+              <StackPanel><TextBlock Classes="label" Text="托格代币" /><TextBox Text="{Binding Draft.TorgueTokens, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" IsEnabled="{Binding CanEditTorgue}" PlaceholderText="存档无此项" AutomationProperties.Name="托格代币" /></StackPanel>
+              <TextBlock Text="部分货币取决于游戏内容。存档缺少的项目保持只读。" FontSize="12" TextWrapping="Wrap" />
+            </StackPanel>
+          </Border>
+        </Grid>
+        <Grid ColumnDefinitions="*,*" ColumnSpacing="16">
+          <Border Classes="card">
+            <StackPanel Spacing="12">
+              <TextBlock Text="黑市扩容 · 背包与仓库" FontSize="18" FontWeight="SemiBold"/>
+              <TextBlock Text="{Binding CapacitySummary}" FontSize="12" Opacity="0.75" TextWrapping="Wrap"/>
+              <Grid ColumnDefinitions="*,*,*" ColumnSpacing="10">
+                <StackPanel><TextBlock Classes="label" Text="背包格数"/><TextBox Text="{Binding BackpackSlotsInput, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" IsEnabled="{Binding CanEdit}" PlaceholderText="12–100"/></StackPanel>
+                <StackPanel Grid.Column="1"><TextBlock Classes="label" Text="武器槽"/><ComboBox SelectedIndex="{Binding WeaponSlotsIndex, Mode=TwoWay}" IsEnabled="{Binding CanEdit}" HorizontalAlignment="Stretch"><ComboBoxItem Content="2 槽"/><ComboBoxItem Content="3 槽"/><ComboBoxItem Content="4 槽"/></ComboBox></StackPanel>
+                <StackPanel Grid.Column="2"><TextBlock Classes="label" Text="仓库格数"/><TextBox Text="{Binding BankSlotsInput, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" IsEnabled="{Binding CanEdit}" PlaceholderText="6–100"/></StackPanel>
+              </Grid>
+              <WrapPanel Orientation="Horizontal">
+                <Button Content="预览容量修改…" Click="CapacitySave_Click" IsEnabled="{Binding CanEdit}" Margin="0,0,8,8"/>
+                <Button Content="一键满级黑市扩容…" Click="MaxBlackMarket_Click" IsEnabled="{Binding CanEdit}" Margin="0,0,8,8" ToolTip.Tip="背包 39 格、4 武器槽、仓库 24 格，并将所有弹药 SDU 拉满至 9 级"/>
+              </WrapPanel>
+              <TextBlock Text="标准满级黑市为背包 39 格 / 仓库 24 格；更高数值亦支持写入，但进游戏体验需自行验证。" FontSize="11" Opacity="0.65" TextWrapping="Wrap"/>
+            </StackPanel>
+          </Border>
+          <Border Grid.Column="1" Classes="card">
+            <StackPanel Spacing="12">
+              <TextBlock Text="周目与快速旅行" FontSize="18" FontWeight="SemiBold"/>
+              <Grid ColumnDefinitions="*,*" ColumnSpacing="12">
+                <StackPanel><TextBlock Classes="label" Text="已解锁周目"/><ComboBox SelectedIndex="{Binding PlaythroughCompletedIndex, Mode=TwoWay}" IsEnabled="{Binding CanEdit}" HorizontalAlignment="Stretch"><ComboBoxItem Content="普通周目"/><ComboBoxItem Content="真秘藏猎人 (TVHM)"/><ComboBoxItem Content="终极秘藏猎人 (UVHM)"/></ComboBox></StackPanel>
+                <StackPanel Grid.Column="1"><TextBlock Classes="label" Text="当前选定周目"/><ComboBox SelectedIndex="{Binding LastPlaythroughIndex, Mode=TwoWay}" IsEnabled="{Binding CanEdit}" HorizontalAlignment="Stretch"><ComboBoxItem Content="普通周目"/><ComboBoxItem Content="真秘藏猎人 (TVHM)"/><ComboBoxItem Content="终极秘藏猎人 (UVHM)"/></ComboBox></StackPanel>
+              </Grid>
+              <Button Content="预览周目修改…" Click="PlaythroughSave_Click" IsEnabled="{Binding CanEdit}" HorizontalAlignment="Left"/>
+              <TextBlock Text="{Binding FastTravelStatus}" FontSize="12" TextWrapping="Wrap"/>
+              <Button Content="解锁全部主线快速旅行点…" Click="UnlockFastTravel_Click" IsEnabled="{Binding CanEdit}" HorizontalAlignment="Left"/>
+              <TextBlock Text="仅追加未解锁的主线传送点，保留已有 DLC 与自定义传送点。" FontSize="11" Opacity="0.65" TextWrapping="Wrap"/>
+            </StackPanel>
+          </Border>
+        </Grid>
+        </StackPanel></ScrollViewer>
+   <ScrollViewer Grid.Column="1" IsVisible="{Binding ShowOtherPage}" HorizontalScrollBarVisibility="Disabled"><StackPanel Margin="24" Spacing="18"><TextBlock Text="装备代码与创建" FontSize="22" FontWeight="SemiBold"/><Border Classes="card">
+          <StackPanel Spacing="10" IsEnabled="{Binding CanOpen}">
+            <TextBlock Text="装备代码检查 · 单条 / 批量导入" FontSize="18" FontWeight="SemiBold" />
+            <TextBlock Text="支持单条或多行粘贴 BL2(...) 代码（每行一条），涵盖可识别的基础与 DLC 装备，等级 0–127。" TextWrapping="Wrap" FontSize="12" />
+            <TextBlock Text="{Binding CodePreview.Notice}" TextWrapping="Wrap" FontSize="12" Opacity="0.7"/>
+            <ComboBox SelectedIndex="{Binding ImportDestinationIndex, Mode=TwoWay}" HorizontalAlignment="Left"><ComboBoxItem Content="导入背包"/><ComboBoxItem Content="导入仓库"/></ComboBox>
+            <TextBox Text="{Binding CodePreview.Input, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" AcceptsReturn="True" TextWrapping="Wrap" MinHeight="84" MaxHeight="180" MaxLength="16384" PlaceholderText="粘贴单条或多行 BL2(...) 装备代码（每行一条）" AutomationProperties.Name="待检查装备代码" />
+            <StackPanel Orientation="Horizontal" Spacing="10">
+              <Button Content="检查代码" Click="CheckCode_Click" IsEnabled="{Binding CodePreview.CanCheck}" />
+              <Button Content="清空代码" Click="ClearCode_Click" />
+              <Button Content="预览导入…" Classes="accent" Click="ImportCode_Click" IsEnabled="{Binding CanPreviewImport}" />
+            </StackPanel>
+            <TextBlock Text="{Binding CodePreview.Error}" IsVisible="{Binding CodePreview.HasError}" Foreground="#C03030" TextWrapping="Wrap" AutomationProperties.Name="装备代码检查错误" />
+            <StackPanel IsVisible="{Binding CodePreview.HasResult}" Spacing="8">
+              <TextBlock Text="校验结果 · 只读预览" FontWeight="SemiBold" />
+              <TextBlock Text="{Binding CodePreview.Kind}" />
+              <ScrollViewer MaxHeight="240"><SelectableTextBlock Text="{Binding CodePreview.Detail}" TextWrapping="Wrap" AutomationProperties.Name="装备代码预览详情" /></ScrollViewer>
+              <TextBlock Text="规范化代码（唯一编号归零）" FontSize="12" />
+              <SelectableTextBlock Text="{Binding CodePreview.NormalizedCode}" TextWrapping="Wrap" MaxHeight="120" AutomationProperties.Name="规范化装备代码" />
+            </StackPanel>
+          </StackPanel>
+        </Border>
+        <Border Classes="card"><StackPanel Spacing="10" IsEnabled="{Binding CanCreateEquipment}">
+         <TextBlock Text="创建装备" FontSize="18" FontWeight="SemiBold"/>
+         <TextBlock Text="依次选择类型、平衡定义、制造商与各部件；可直接「生成并预览导入…」一步加入工作副本。" TextWrapping="Wrap" FontSize="12"/>
+         <Grid ColumnDefinitions="*,*,*" ColumnSpacing="12"><ComboBox SelectedIndex="{Binding CreationKindIndex, Mode=TwoWay}" HorizontalAlignment="Stretch"><ComboBoxItem Content="武器"/><ComboBoxItem Content="物品"/></ComboBox><ComboBox Grid.Column="1" ItemsSource="{Binding CreationSetIds}" SelectedItem="{Binding CreationSetId, Mode=TwoWay}" HorizontalAlignment="Stretch" ToolTip.Tip="资源集：0为基础，其他为DLC"/><TextBox Grid.Column="2" Text="{Binding CreationLevel, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" PlaceholderText="等级 0–127"/></Grid>
+         <ComboBox ItemsSource="{Binding CreationFields}" SelectedIndex="{Binding CreationFieldIndex, Mode=TwoWay}" HorizontalAlignment="Stretch"/>
+         <TextBlock Text="{Binding CreationCurrent}" TextWrapping="Wrap"/>
+         <TextBox Text="{Binding CreationFilter, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" PlaceholderText="搜索该字段的资源（支持中文厂商/元素或英文名），最多显示200项" MaxLength="512"/>
+         <ComboBox ItemsSource="{Binding CreationChoices}" SelectedItem="{Binding CreationChoice, Mode=TwoWay}" HorizontalAlignment="Stretch" MaxDropDownHeight="250"><ComboBox.ItemTemplate><DataTemplate><TextBlock Text="{Binding FriendlyChoiceLabel}" ToolTip.Tip="{Binding ChoiceLabel}"/></DataTemplate></ComboBox.ItemTemplate></ComboBox>
+         <Button Content="使用所选资源" Click="ChooseCreationAsset_Click" IsEnabled="{Binding CanChooseCreationAsset}" HorizontalAlignment="Left"/>
+         <Expander Header="已选部件"><SelectableTextBlock Text="{Binding CreationSummary}" TextWrapping="Wrap"/></Expander>
+         <StackPanel Orientation="Horizontal" Spacing="10">
+          <Button Content="生成代码草稿" Click="GenerateCreation_Click"/>
+          <Button Content="生成并预览导入…" Classes="accent" Click="GenerateAndImportCreation_Click"/>
+         </StackPanel>
+         <SelectableTextBlock Text="{Binding CreationCode}" TextWrapping="Wrap"/>
+        </StackPanel></Border>
+        <TextBlock Text="未选部件默认为无；导入确认后才会加入工作副本，实际游戏兼容性需自行验证。" FontSize="12" Opacity="0.65" TextWrapping="Wrap"/></StackPanel></ScrollViewer>
+  </Grid>
+  <Border Grid.Row="2" BorderBrush="{DynamicResource SystemControlForegroundBaseLowBrush}" BorderThickness="0,1,0,0" Padding="16,10">
+   <StackPanel Spacing="8">
+    <ProgressBar IsIndeterminate="True" Height="2" IsVisible="{Binding IsBusy}"/>
+    <TextBlock Text="{Binding Error}" IsVisible="{Binding HasError}" Foreground="{DynamicResource SystemControlErrorTextForegroundBrush}" TextWrapping="Wrap" AutomationProperties.Name="错误提示"/>
+    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="16"><TextBlock Text="{Binding Status}" FontSize="12" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Status}"/><TextBlock Grid.Column="1" Text="{Binding DirtyLabel}" FontSize="12" FontWeight="SemiBold"/></Grid>
+    <Grid ColumnDefinitions="Auto,Auto,Auto,*,Auto,Auto,Auto,Auto" ColumnSpacing="8">
+     <Button Content="撤销" Click="Undo_Click" IsEnabled="{Binding CanUndo}" ToolTip.Tip="{Binding HistoryNote}"/><Button Grid.Column="1" Content="重做" Click="Redo_Click" IsEnabled="{Binding CanRedo}" ToolTip.Tip="⌘⇧Z"/>
+     <Button Grid.Column="2" Content="恢复检查点" Click="Reset_Click" IsEnabled="{Binding CanEdit}"/>
+     <Button Grid.Column="4" Content="预览人物修改" Click="Preview_Click" IsEnabled="{Binding CanPreview}"/>
+     <Button Grid.Column="5" Content="备份并覆盖保存" Click="OverwriteSave_Click" IsEnabled="{Binding CanSave}" ToolTip.Tip="先在同目录生成带时间戳的 .bak 备份并校验，再安全覆盖当前存档"/>
+     <Button Grid.Column="6" Content="保存为新人物…" Click="NewCharacter_Click" IsEnabled="{Binding CanSave}"/>
+     <Button Grid.Column="7" Content="另存为…" Classes="accent" Click="Save_Click" IsEnabled="{Binding CanSave}" ToolTip.Tip="⌘⇧S"/>
+    </Grid>
+    <Expander Header="查看已确认修改"><ScrollViewer MaxHeight="160"><Border Classes="" Padding="14">
+          <StackPanel Spacing="12">
+            <Grid ColumnDefinitions="*,Auto"><TextBlock Text="已确认操作（按顺序累积）" FontSize="14" FontWeight="SemiBold" /><TextBlock Grid.Column="1" Text="{Binding DirtyLabel}" VerticalAlignment="Center" /></Grid>
+            <TextBlock Text="修改后点击「预览修改」，核对原值与新值。" IsVisible="{Binding !HasPreview}" FontSize="13" />
+            <Grid ColumnDefinitions="2*,*,*" IsVisible="{Binding HasPreview}"><TextBlock Text="字段" FontWeight="SemiBold" /><TextBlock Grid.Column="1" Text="原值" FontWeight="SemiBold" /><TextBlock Grid.Column="2" Text="新值" FontWeight="SemiBold" /></Grid>
+            <ItemsControl ItemsSource="{Binding Changes}">
+              <ItemsControl.ItemTemplate><DataTemplate>
+                <Grid ColumnDefinitions="2*,*,*" Margin="0,4"><TextBlock Text="{Binding Field}" /><TextBlock Grid.Column="1" Text="{Binding Before}" TextWrapping="Wrap" /><TextBlock Grid.Column="2" Text="{Binding After}" TextWrapping="Wrap" FontWeight="SemiBold" /></Grid>
+              </DataTemplate></ItemsControl.ItemTemplate>
+            </ItemsControl>
+            <TextBlock Text="{Binding LevelNote}" FontSize="12" TextWrapping="Wrap" />
+          </StackPanel>
+        </Border>
+      </ScrollViewer></Expander>
+   </StackPanel>
+  </Border>
+ </Grid>
+</Window>

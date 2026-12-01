@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "gibbed": {
+    "url": "https://github.com/gibbed/Gibbed.Borderlands2.git",
+    "tag": "1.0.46",
+    "commit": "e2a9b46ffb14ff95488653861fd696418e1646e1",
+    "submodules": {
+      "projects/Gearbox": "cdb03b048e4989c2272162ebc40f5f34f14712fd",
+      "projects/Gibbed.Borderlands2.GameInfo/Resources/Dumps": "08c9a885e5939cc62ca82e9277e2f95580bf7850",
+      "projects/Gibbed.IO": "8606f169720e69d1d9ad88610da863121451f0dd",
+      "projects/NDesk.Options": "4a47ea7d4b0d33a9682e00a263311872324c4d51"
+    }
+  },
+  "minilzoSource": {
+    "url": "https://github.com/gibbed/MiniLZO.git",
+    "commit": "2c4f0efa9f0d9fcbfdaea77ab0f6c4298346dfe8"
+  },
+  "minilzoAssemblySha256": "2b6a16e83a421130353d57194dc519934f65e7313b18c91a0dee972e9e8be3d6",
+  "dotnetSdk": {
+    "version": "10.0.404",
+    "name": "dotnet-sdk-osx-arm64.tar.gz",
+    "rid": "osx-arm64",
+    "url": "https://builds.dotnet.microsoft.com/dotnet/Sdk/10.0.404/dotnet-sdk-10.0.404-osx-arm64.tar.gz",
+    "hash": "1c9a13f625d0c08f08ef5a53597bababe3d2473527e98db2199210940c69dd5fc599a39a4d7c30ebf297ca2334a81b2f64b9bf05ff99585de9af4a5d85215e96"
+  },
+  "packages": {
+    "Avalonia.Desktop": "12.1.6",
+    "protobuf-net": "2.4.0",
+    "xunit.assert": "2.9.3",
+    "xunit": "2.9.3",
+    "xunit.runner.visualstudio": "2.8.2",
+    "Microsoft.NET.Test.Sdk": "17.14.1",
+    "Avalonia.Themes.Fluent": "12.1.6"
+  },
+  "originalZipSha256": "b8eb2ac8e1a39e74d97f8e9755106104dc9c8f8c8fc127c47feb260dd25a302e",
+  "equipmentCatalog": {
+    "source": "projects/Gibbed.Borderlands2.GameInfo/Resources/Dumps/Asset Library Manager.json",
+    "sha256": "aec92f6d3c7fc3930119574ba79e834b790b57dd4935760b08e7f9cfea7373be",
+    "usage": "external-local-development-reference",
+    "serialVersion": 7
+  },
+  "equipmentNameTables": {
+    "usage": "external-local-development-reference",
+    "sha256": {
+      "Weapon Name Parts.json": "6f1e6b285c2b193eb46e89cf7c2631d6f49ad8bdd85b48c34ee2e4d3436dc5a1",
+      "Item Name Parts.json": "ad573b467dbe2e0a706ed68fa7b628fd153e1d375594a026d0362597803ddc45",
+      "Items.json": "2d403748ae04e0936cf6cd1144e2a44a332a865058df250bc4cfbc4f7c9c048d"
+    }
+  }
+}

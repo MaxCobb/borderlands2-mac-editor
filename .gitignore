@@ -1,0 +1,25 @@
+# macOS
+.DS_Store
+._*
+
+# .NET and IDE output
+[Bb]in/
+[Oo]bj/
+.vs/
+.idea/
+*.user
+*.suo
+TestResults/
+
+# Build and local experiment output
+artifacts/
+.local/
+user-data/
+*.log
+*.zip
+
+# Private game saves and backups
+*.sav
+*.sav.*
+*.bak
+profile.bin
