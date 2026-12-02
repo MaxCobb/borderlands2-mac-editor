@@ -89,6 +89,7 @@
                 <TextBlock Text="{Binding AssetChoiceSummary}" FontSize="11" Opacity="0.65" TextWrapping="Wrap"/><ComboBox ItemsSource="{Binding AssetChoices}" SelectedItem="{Binding SelectedAssetChoice, Mode=TwoWay}" MaxDropDownHeight="250" IsEnabled="{Binding CanEditAsset}" AutomationProperties.Name="新装备资源">
                   <ComboBox.ItemTemplate><DataTemplate><TextBlock Text="{Binding FriendlyChoiceLabel}" TextWrapping="Wrap" MaxWidth="420" ToolTip.Tip="{Binding ChoiceLabel}" /></DataTemplate></ComboBox.ItemTemplate>
                 </ComboBox>
+                <CheckBox Content="修改附件 1 时自动同步匹配前缀" IsChecked="{Binding AutoSyncPrefix, Mode=TwoWay}" IsEnabled="{Binding CanEditAsset}"/>
                 <Button Content="预览制造商或部件修改…" Click="EquipmentAsset_Click" IsEnabled="{Binding CanPreviewAsset}" />
 
         <TextBlock Text="武器候选按部位和武器类型筛选；特殊装备适配仍需验证。" FontSize="11" Opacity="0.65" TextWrapping="Wrap"/>

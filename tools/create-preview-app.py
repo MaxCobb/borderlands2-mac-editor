@@ -40,6 +40,7 @@ script = (
     '#!/bin/sh\nset -eu\n'
     'export DOTNET_ROOT=' + shlex.quote(str(root / '.local/dotnet')) + '\n'
     'export BL2_ASSET_CATALOG=' + shlex.quote(str(root / '.local/upstream/Gibbed.Borderlands2/projects/Gibbed.Borderlands2.GameInfo/Resources/Dumps/Asset Library Manager.json')) + '\n'
+    'export BL2_ZH_NAMES=' + shlex.quote(str(root / '.local/zh-CN-names.json')) + '\n'
     'export DOTNET_CLI_TELEMETRY_OPTOUT=1\n'
     'export AVALONIA_TELEMETRY_OPTOUT=1\n'
     'cd "$(dirname "$0")"\n'

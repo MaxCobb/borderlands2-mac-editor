@@ -38,6 +38,29 @@ public static class EquipmentLabels
         ("Artifact", "圣物"),
     };
 
+    private static readonly (string Token, string Chinese)[] AccessoryEffects =
+    {
+        ("Bayonet", "+近战刺刀"),
+        ("Melee", "+近战"),
+        ("Double", "双发"),
+        ("TwoFer", "双发"),
+        ("VerticalGrip", "+弹片数"),
+        ("Damage", "+伤害"),
+        ("FireRate", "+射速"),
+        ("MagSize", "+弹匣"),
+        ("Magazine", "+弹匣"),
+        ("Accuracy", "+精准"),
+        ("Reload", "+换弹"),
+        ("Stability", "+稳定"),
+        ("BulletSpeed", "+弹速"),
+        ("RocketSpeed", "+弹速"),
+        ("Critical", "+暴击"),
+        ("Crit", "+暴击"),
+        ("Wild", "+伤害/降准"),
+        ("SwapSpeed", "+切枪速度"),
+        ("None", "无附件"),
+    };
+
     public static string FriendlyManufacturer(string resourcePath)
     {
         if (string.IsNullOrWhiteSpace(resourcePath)) return "未识别";
@@ -63,8 +86,13 @@ public static class EquipmentLabels
     {
         if (isNone) return "无";
         if (string.IsNullOrWhiteSpace(resourcePath)) return fallback;
-        string shortName = resourcePath.Split('.').LastOrDefault() ?? resourcePath;
+        string[] segments = resourcePath.Split('.', StringSplitOptions.RemoveEmptyEntries);
+        string shortName = segments.Length > 0 ? segments[^1] : resourcePath;
         if (group == "Manufacturers") return FriendlyManufacturer(resourcePath);
+
+        string displayName = (field is "前缀" or "名称后缀" && segments.Length >= 2)
+            ? $"{segments[^2]}.{shortName}"
+            : shortName;
 
         var hints = new List<string>();
         string family = EquipmentCatalog.WeaponFamily(resourcePath);
@@ -81,23 +109,33 @@ public static class EquipmentLabels
                 }
         }
 
-        if (group is "WeaponParts" or "ItemParts" or "BalanceDefs" or "WeaponTypes" or "ItemTypes")
+        if (field is "附件 1" or "附件 2" or "前缀")
         {
-            var tokens = shortName.Split('_', StringSplitOptions.RemoveEmptyEntries);
-            foreach (var (token, zh) in Manufacturers)
-                if (tokens.Any(t => t.Equals(token, StringComparison.OrdinalIgnoreCase)))
-                {
-                    hints.Add(zh);
-                    break;
-                }
-            foreach (var (token, zh) in ItemTypes)
-                if (shortName.Contains(token, StringComparison.OrdinalIgnoreCase) && !hints.Contains(zh))
+            foreach (var (token, zh) in AccessoryEffects)
+                if (shortName.Contains(token, StringComparison.OrdinalIgnoreCase))
                 {
                     hints.Add(zh);
                     break;
                 }
         }
 
-        return hints.Count > 0 ? $"[{string.Join(" · ", hints.Distinct())}] {shortName}" : shortName;
+        if (group is "WeaponParts" or "ItemParts" or "BalanceDefs" or "WeaponTypes" or "ItemTypes")
+        {
+            var fullTokens = resourcePath.Split(new[] { '.', '_' }, StringSplitOptions.RemoveEmptyEntries);
+            foreach (var (token, zh) in Manufacturers)
+                if (fullTokens.Any(t => t.Equals(token, StringComparison.OrdinalIgnoreCase)))
+                {
+                    hints.Add(zh);
+                    break;
+                }
+            foreach (var (token, zh) in ItemTypes)
+                if (resourcePath.Contains(token, StringComparison.OrdinalIgnoreCase) && !hints.Contains(zh))
+                {
+                    hints.Add(zh);
+                    break;
+                }
+        }
+
+        return hints.Count > 0 ? $"[{string.Join(" · ", hints.Distinct())}] {displayName}" : displayName;
     }
 }

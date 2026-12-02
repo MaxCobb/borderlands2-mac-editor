@@ -53,6 +53,26 @@ public sealed class EquipmentCatalog
     }
     public string WeaponFamily(EquipmentSerialInfo equipment)=>equipment.IsWeapon==true
         ?WeaponFamily(equipment.Assets.FirstOrDefault(a=>a.Field=="类型") is {} type?Resolve(type).ResourcePath:null):"";
+    public static string ItemFamily(string path)
+    {
+        if(string.IsNullOrEmpty(path))return "";
+        var tokens=path.Split(new[]{'.','_'},StringSplitOptions.RemoveEmptyEntries);
+        string[][] families={
+            new[]{"护盾","Shield","Shields"},
+            new[]{"手雷模组","GrenadeMod","GrenadeMods","Grenade"},
+            new[]{"职业模组","ClassMod","ClassMods"},
+            new[]{"圣物","Artifact","Artifacts","Relic","Relics"}
+        };
+        var matches=families.Where(f=>tokens.Any(t=>f.Skip(1).Contains(t,StringComparer.OrdinalIgnoreCase))).ToArray();
+        return matches.Length==1?matches[0][0]:"";
+    }
+    public string ItemFamily(EquipmentSerialInfo equipment)
+    {
+        if(equipment?.IsWeapon!=false)return "";
+        string fromType=EquipmentLabels.FriendlyItemType(equipment.EquipmentType);
+        if(fromType.Length>0)return fromType;
+        return ItemFamily(equipment.Assets.FirstOrDefault(a=>a.Field=="类型") is {} type?Resolve(type).ResourcePath:null);
+    }
     public EquipmentCatalog WithNames(EquipmentNames value)=>new(libraries){names=value,partTypes=partTypes};
     private readonly Dictionary<(int Set,string Group),string[][]> libraries;
     public IReadOnlyList<int> ResourceSetIds=>Array.AsReadOnly(libraries.Keys.Select(k=>k.Set).Distinct().Order().ToArray());
@@ -107,6 +127,7 @@ public sealed class EquipmentCatalog
     {
         var result=new List<EquipmentAsset>();
         string family=equipment==null?"":WeaponFamily(equipment);
+        string itemFamily=equipment==null?"":ItemFamily(equipment);
         if(field.Group is not ("Manufacturers" or "WeaponTypes" or "ItemTypes" or "BalanceDefs"))
             result.Add(new(field.Field,field.Group,-1,-1,-1,true));
         foreach(int set in new[]{0,setId}.Distinct())
@@ -115,7 +136,9 @@ public sealed class EquipmentCatalog
             for(int sub=0;sub<subs.Length;sub++)for(int asset=0;asset<subs[sub].Length;asset++)
                 if(MatchesSlot(field,subs[sub][asset])
                     &&(equipment?.IsWeapon!=true||field.Group!="WeaponParts"
-                        ||(family.Length>0&&WeaponFamily(subs[sub][asset])==family)))result.Add(new(field.Field,field.Group,set,sub,asset,false){ResourcePath=subs[sub][asset],Resolution="已解析资源路径"});
+                        ||(family.Length>0&&WeaponFamily(subs[sub][asset])==family))
+                    &&(equipment?.IsWeapon!=false||field.Group!="ItemParts"
+                        ||itemFamily.Length==0||ItemFamily(subs[sub][asset])==itemFamily))result.Add(new(field.Field,field.Group,set,sub,asset,false){ResourcePath=subs[sub][asset],LocalizedName=names?.LookupLocalized(subs[sub][asset]),Resolution="已解析资源路径"});
         }
         // An explicit non-elemental resource is preferable to a duplicate null reference in the UI.
         if(field.Group=="WeaponParts"&&field.Field=="元素"&&result.Any(a=>a.ResourcePath?.EndsWith("_Elemental_None",StringComparison.OrdinalIgnoreCase)==true))
@@ -142,9 +165,53 @@ public sealed class EquipmentCatalog
         else if(asset.Sublibrary<0||asset.Sublibrary>=subs.Length)status="未知子库";
         else if(asset.Asset<0||asset.Asset>=subs[asset.Sublibrary].Length)status="未知资源索引";
         else{path=subs[asset.Sublibrary][asset.Asset];status="已解析资源路径";}
-        return asset with {ResourcePath=path,Resolution=status};
+        return asset with {ResourcePath=path,LocalizedName=names?.LookupLocalized(path),Resolution=status};
     }
     public EquipmentSerialInfo Resolve(EquipmentSerialInfo info)=>!info.IsDecoded?info:
         ApplyNames(info with {Assets=Array.AsReadOnly(info.Assets.Select(Resolve).ToArray())});
     private EquipmentSerialInfo ApplyNames(EquipmentSerialInfo info)=>names?.Apply(info)??info;
+
+    /// <summary>Finds the matching weapon Prefix asset for a chosen Accessory 1 (or Elemental when Accessory 1 is None).</summary>
+    public EquipmentAsset FindMatchingWeaponPrefix(EquipmentSerialInfo equipment, EquipmentAsset newAccessory)
+    {
+        if (equipment is not { IsDecoded: true, IsWeapon: true }) return null;
+        var prefixField = equipment.Assets.FirstOrDefault(a => a.Field == "前缀");
+        if (prefixField == null) return null;
+
+        string mfrPath = equipment.Assets.FirstOrDefault(a => a.Field == "制造商")?.ResourcePath ?? "";
+        string mfr = mfrPath.Split('.').LastOrDefault() ?? "";
+        var candidates = Choices(prefixField, equipment.SetId ?? 0, equipment).Where(c => !c.IsNone && !string.IsNullOrEmpty(c.ResourcePath)).ToArray();
+        if (candidates.Length == 0) return null;
+
+        bool IsMfrPrefix(string path) => !string.IsNullOrEmpty(mfr) && path.Contains($".Prefix_{mfr}.", StringComparison.OrdinalIgnoreCase);
+        static bool IsGenericPrefix(string path) => path.Contains(".Prefix.", StringComparison.OrdinalIgnoreCase);
+
+        if (!newAccessory.IsNone && !string.IsNullOrEmpty(newAccessory.ResourcePath))
+        {
+            string accShort = newAccessory.ResourcePath.Split('.').LastOrDefault() ?? "";
+            int idx = accShort.IndexOf("_Accessory_", StringComparison.OrdinalIgnoreCase);
+            string suffix = idx >= 0 ? accShort[(idx + "_Accessory_".Length)..] : accShort;
+            string lastToken = suffix.Split('_', StringSplitOptions.RemoveEmptyEntries).LastOrDefault() ?? suffix;
+
+            EquipmentAsset Match(Func<string, bool> predicate) =>
+                candidates.FirstOrDefault(c => IsMfrPrefix(c.ResourcePath) && predicate(c.ResourcePath))
+                ?? candidates.FirstOrDefault(c => IsGenericPrefix(c.ResourcePath) && predicate(c.ResourcePath));
+
+            return Match(p => p.EndsWith(".Prefix_" + suffix, StringComparison.OrdinalIgnoreCase))
+                ?? Match(p => p.EndsWith("_" + suffix, StringComparison.OrdinalIgnoreCase))
+                ?? (lastToken.Length >= 4 ? Match(p => p.EndsWith("_" + lastToken, StringComparison.OrdinalIgnoreCase)) : null);
+        }
+
+        // Accessory 1 cleared -> fall back to weapon's Elemental prefix if present.
+        string elemPath = equipment.Assets.FirstOrDefault(a => a.Field == "元素")?.ResourcePath ?? "";
+        foreach (var elem in new[] { "Fire", "Corrosive", "Shock", "Slag" })
+        {
+            if (elemPath.Contains("_" + elem, StringComparison.OrdinalIgnoreCase))
+            {
+                return candidates.FirstOrDefault(c => IsMfrPrefix(c.ResourcePath) && c.ResourcePath.EndsWith("_Elemental_" + elem, StringComparison.OrdinalIgnoreCase))
+                    ?? candidates.FirstOrDefault(c => IsGenericPrefix(c.ResourcePath) && c.ResourcePath.EndsWith("_Elemental_" + elem, StringComparison.OrdinalIgnoreCase));
+            }
+        }
+        return null;
+    }
 }

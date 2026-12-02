@@ -194,7 +194,8 @@ public sealed partial class MainWindow : Window
         try
         {
             var preview=await session.CreateAssetPreviewAsync();if(preview==null)return;
-            if(await ConfirmAsync("修改这件装备的资源？",$"{preview.Location}装备 #{preview.Index} / {preview.Old.Field}\n原值：{preview.Old.FriendlyChoiceLabel}\n新值：{preview.Replacement.FriendlyChoiceLabel}\n\n整枪制造商与具体部件是不同字段。编号、等级及其他装备不变；资源可编码不代表搭配兼容。确认后累积到工作副本，仍需保存。","加入修改预览"))session.AcceptAssetPreview(preview);
+            string prefixNote=preview.SyncedNewPrefix!=null?$"\n自动同步前缀：{preview.SyncedOldPrefix?.FriendlyChoiceLabel} → {preview.SyncedNewPrefix.FriendlyChoiceLabel}":"";
+            if(await ConfirmAsync("修改这件装备的资源？",$"{preview.Location}装备 #{preview.Index} / {preview.Old.Field}\n原值：{preview.Old.FriendlyChoiceLabel}\n新值：{preview.Replacement.FriendlyChoiceLabel}{prefixNote}\n\n整枪制造商与具体部件是不同字段。编号、等级及其他装备不变；资源可编码不代表搭配兼容。确认后累积到工作副本，仍需保存。","加入修改预览"))session.AcceptAssetPreview(preview);
         }
         catch(Exception error){session.ReportExternalError(error);}
         finally{transition=false;}

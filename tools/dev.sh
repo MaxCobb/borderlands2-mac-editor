@@ -11,5 +11,8 @@ export DOTNET_ROOT="$ROOT/.local/dotnet"
 if [ -z "${BL2_ASSET_CATALOG:-}" ]; then
     export BL2_ASSET_CATALOG="$ROOT/.local/upstream/Gibbed.Borderlands2/projects/Gibbed.Borderlands2.GameInfo/Resources/Dumps/Asset Library Manager.json"
 fi
+if [ -z "${BL2_ZH_NAMES:-}" ] && [ -f "$ROOT/.local/zh-CN-names.json" ]; then
+    export BL2_ZH_NAMES="$ROOT/.local/zh-CN-names.json"
+fi
 cd "$ROOT"
 exec "$DOTNET_ROOT/dotnet" "$@"

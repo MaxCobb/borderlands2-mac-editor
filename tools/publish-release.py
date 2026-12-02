@@ -60,6 +60,10 @@ shutil.copytree(publish_dir, mac_dir, dirs_exist_ok=True)
 for name in CATALOG_FILES:
     shutil.copy2(dumps_dir / name, res_catalog / name)
 
+zh_names = root / ".local/zh-CN-names.json"
+if zh_names.exists():
+    shutil.copy2(zh_names, res_catalog / "zh-CN-names.json")
+
 # Remove debug/xml documentation noise if any
 for pattern in ("*.pdb", "*.xml"):
     for f in mac_dir.glob(pattern):

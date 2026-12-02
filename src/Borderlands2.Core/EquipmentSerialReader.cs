@@ -10,11 +10,19 @@ namespace Borderlands2.Core;
 public sealed record EquipmentAsset(string Field, string Group, int SetId, int Sublibrary, int Asset, bool IsNone)
 {
     public string ShortChoiceLabel=>IsNone?"无":ResourcePath?.Split('.').LastOrDefault()??Resolution;
-    public string FriendlyChoiceLabel=>EquipmentLabels.FriendlyAssetLabel(Field,Group,ResourcePath,IsNone,Resolution);
+    public string LocalizedName {get;init;}
+    public string FriendlyChoiceLabel
+    {
+        get
+        {
+            string label=EquipmentLabels.FriendlyAssetLabel(Field,Group,ResourcePath,IsNone,Resolution);
+            return !IsNone&&!string.IsNullOrWhiteSpace(LocalizedName)?$"{LocalizedName} · {label}":label;
+        }
+    }
     public string ChoiceLabel=>IsNone?"无":ResourcePath??Resolution;
     public string ResourcePath {get;init;}
     public string Resolution {get;init;}="未加载资源表";
-    public string Description => IsNone ? $"{Field}：无" : $"{Field}：{ResourcePath??Resolution}\n  [资源集 {SetId} / 子库 {Sublibrary} / 索引 {Asset}]";
+    public string Description => IsNone ? $"{Field}：无" : $"{Field}：{(string.IsNullOrWhiteSpace(LocalizedName)?"":LocalizedName+" · ")}{ResourcePath??Resolution}\n  [资源集 {SetId} / 子库 {Sublibrary} / 索引 {Asset}]";
 }
 public sealed record EquipmentSerialInfo(bool IsDecoded, string Status, bool? IsWeapon, int? Version,
     int? SetId, int? ManufacturerGrade, int? GameStage, IReadOnlyList<EquipmentAsset> Assets)

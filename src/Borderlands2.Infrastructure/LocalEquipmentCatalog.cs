@@ -45,7 +45,16 @@ public static class LocalEquipmentCatalog
                     Names("Weapon Name Parts.json","6f1e6b285c2b193eb46e89cf7c2631d6f49ad8bdd85b48c34ee2e4d3436dc5a1"),
                     Names("Item Name Parts.json","ad573b467dbe2e0a706ed68fa7b628fd153e1d375594a026d0362597803ddc45"),
                     Names("Items.json","2d403748ae04e0936cf6cd1144e2a44a332a865058df250bc4cfbc4f7c9c048d"));
-                return new(catalog.WithNames(names),"已加载固定资源与英文名称表；尚未汉化。");
+                string? zhPath=Environment.GetEnvironmentVariable("BL2_ZH_NAMES");
+                if(string.IsNullOrWhiteSpace(zhPath)||!File.Exists(zhPath))
+                    zhPath=Path.Combine(directory,"zh-CN-names.json");
+                bool hasZh=false;
+                if(File.Exists(zhPath))
+                {
+                    try{names=names.WithLocalized(File.ReadAllBytes(zhPath));hasZh=true;}
+                    catch(Exception e)when(e is IOException or UnauthorizedAccessException or SaveReadException){}
+                }
+                return new(catalog.WithNames(names),hasZh?"已加载固定资源与中英文名称表。":"已加载固定资源与英文名称表。");
             }
             catch(Exception e)when(e is IOException or UnauthorizedAccessException or SaveReadException)
             {return new(catalog,"资源路径可用；部件分类或名称表不可用，部分候选可能为空。");}
